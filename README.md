@@ -20,6 +20,10 @@ Paired improvement is statistically significant on all three splits under McNema
 | TestA | 31 | 3 | 466 | +28 | 3.65e-6 |
 | TestB | 29 | 9 | 462 | +20 | 2.05e-3 |
 
+## Results Visualization
+
+![RefCOCO reranking results](assets/readme/results.png)
+
 ## Scope and Non-Goals
 
 The implemented system contains:
@@ -151,6 +155,12 @@ The key experimental constraint is:
 > New rerankers must use the same cached candidate pool as the adaptive baseline.
 
 That keeps the comparison honest: if `candidate recall@5` is unchanged, any improvement must come from ranking quality.
+
+## Qualitative Examples
+
+![Held-out grounding examples](assets/readme/examples.png)
+
+Green denotes the ground-truth box, red denotes the adaptive reranker prediction, and blue denotes the trainable feature-fusion prediction. All examples are selected from held-out RefCOCO testA/testB samples.
 
 ## Main Findings
 
@@ -285,6 +295,18 @@ The synced local comparison file lives at:
 
 ```text
 data/outputs/lightweight_reranker_upgrade/comparison.json
+```
+
+## Reproducing the Figures
+
+```bash
+python -m scripts.build_readme_figures \
+  --comparison data/outputs/lightweight_reranker_upgrade/comparison.json \
+  --adaptive_testA data/outputs/holdout_refcoco_unc_testA/union_adaptive_rerank_predictions.jsonl \
+  --mlp_testA data/outputs/lightweight_reranker_upgrade/feature_fusion/holdout_refcoco_unc_testA_union_mlp_feature_fusion_predictions.jsonl \
+  --adaptive_testB data/outputs/holdout_refcoco_unc_testB/union_adaptive_rerank_predictions.jsonl \
+  --mlp_testB data/outputs/lightweight_reranker_upgrade/feature_fusion/holdout_refcoco_unc_testB_union_mlp_feature_fusion_predictions.jsonl \
+  --output_dir assets/readme
 ```
 
 ## Conclusion
