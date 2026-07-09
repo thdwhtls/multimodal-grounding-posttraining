@@ -1,0 +1,60 @@
+seed: 42
+paths:
+  subset_jsonl: data/processed/refcoco_subset.jsonl
+  images_dir: data/processed/images
+  outputs_dir: data/outputs
+
+data:
+  dataset_name: jxu124/refcoco-benchmark
+  dataset_config: default
+  split: refcoco_unc_val
+  limit: 100
+  image_column_candidates: [image, img, coco_image, image_path, img_path, file_path, path, file_name, url, coco_url]
+  expression_column_candidates: [caption, sent, sentence, sentences, text, query, expression, referring_expression, raw_sent, refexp]
+  bbox_column_candidates: [bbox, gt_bbox, ann_bbox, box, boxes, ref_bbox, refBox, ref_box, target_bbox, region]
+  bbox_format: xywh  # RefCOCO annotations are commonly xywh; use xyxy if your HF dataset already stores corners.
+
+models:
+  grounding_model_name: IDEA-Research/grounding-dino-tiny
+  clip_model_name: openai/clip-vit-base-patch32
+  clip_backend: clip
+  device: auto
+
+grounding:
+  box_threshold: 0.25
+  text_threshold: 0.25
+  top_k: 5
+
+rerank:
+  # Default has spatial disabled (0.0); spatial contribution is ablated
+  # explicitly upward via --rerank_mode spatial_only / all, or grid_search
+  # (w_spatial_list below already sweeps 0.0 -> 0.2).
+  w_detector: 0.4
+  w_clip: 0.6
+  w_spatial: 0.0
+  # Margin (top1 - top2 final_score) required to trust the rerank pick over
+  # the detector's own top-1 when using --gated. Below this, fall back to the
+  # baseline pick instead of risking a rerank mistake on an unambiguous case.
+  gate_margin_threshold: 0.05
+  grid_search:
+    w_detector_list: [0.2, 0.4, 0.6]
+    w_clip_list: [0.3, 0.5, 0.7]
+    w_spatial_list: [0.0, 0.1, 0.2]
+
+trainable_reranker:
+  # Lightweight Global-Local-Geometry candidate scorer trained from cached
+  # union/adaptive prediction JSONL files. It reuses the same candidate pool
+  # and evaluator; only the candidate ordering changes.
+  recipe: pairwise  # feature_fusion | hard_negative | pairwise
+  epochs: 20
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  hidden_dim: 128
+  dropout: 0.1
+  patience: 3
+  hard_negative_k: 3
+  negative_iou_max: 0.3
+  positive_negative_gap: 0.3
+  pairwise_weight: 0.5
+  pairwise_margin: 0.2

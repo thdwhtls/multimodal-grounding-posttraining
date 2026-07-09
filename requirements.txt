@@ -1,0 +1,21 @@
+# Install with Tsinghua mirror, e.g.:
+#   pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple --trusted-host pypi.tuna.tsinghua.edu.cn
+# Pin torch to a stable release to avoid unexpectedly downloading a newer huge wheel.
+#
+# NOTE for Blackwell GPUs (RTX 50 series / RTX 5090(D), sm_120):
+# torch==2.4.1 official wheels do NOT include sm_120 kernels and will fail with
+# "CUDA error: no kernel image is available for execution on the device".
+# Run `bash scripts/install_torch_blackwell.sh` instead, which installs a cu128 build.
+# Do NOT `pip install -r requirements.txt` afterwards, it will reinstall torch==2.4.1
+# and silently undo the fix.
+torch==2.4.1
+torchvision==0.19.1
+
+transformers==4.45.2
+datasets==2.21.0
+Pillow>=10.0.0,<12
+numpy>=1.24.0,<3
+tqdm>=4.66.0
+PyYAML>=6.0.0
+matplotlib>=3.8.0
+opencv-python>=4.8.0

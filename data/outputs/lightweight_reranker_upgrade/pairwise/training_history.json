@@ -1,0 +1,79 @@
+[
+  {
+    "epoch": 1,
+    "train_total_loss": 0.8503125861839012,
+    "train_listwise_loss": 0.7987410183306094,
+    "train_pairwise_loss": 0.10314312970472707,
+    "train_candidate_top1": 0.7325513196480938,
+    "val_candidate_top1": 0.7234513274336283,
+    "val_acc@0.5": 0.68,
+    "val_mean_iou": 0.6627832019889458,
+    "val_candidate_recall@5": 0.904
+  },
+  {
+    "epoch": 2,
+    "train_total_loss": 0.6869567897584703,
+    "train_listwise_loss": 0.6286564579716435,
+    "train_pairwise_loss": 0.11660065212183529,
+    "train_candidate_top1": 0.797067448680352,
+    "val_candidate_top1": 0.7256637168141593,
+    "val_acc@0.5": 0.682,
+    "val_mean_iou": 0.6641984176201748,
+    "val_candidate_recall@5": 0.904
+  },
+  {
+    "epoch": 3,
+    "train_total_loss": 0.6140349297611801,
+    "train_listwise_loss": 0.5455459941316534,
+    "train_pairwise_loss": 0.13697788036531872,
+    "train_candidate_top1": 0.8,
+    "val_candidate_top1": 0.7278761061946902,
+    "val_acc@0.5": 0.686,
+    "val_mean_iou": 0.6672675238746022,
+    "val_candidate_recall@5": 0.904
+  },
+  {
+    "epoch": 4,
+    "train_total_loss": 0.5740832465666311,
+    "train_listwise_loss": 0.5027654634581672,
+    "train_pairwise_loss": 0.14263556400934854,
+    "train_candidate_top1": 0.8064516129032258,
+    "val_candidate_top1": 0.7367256637168141,
+    "val_acc@0.5": 0.694,
+    "val_mean_iou": 0.672247789744202,
+    "val_candidate_recall@5": 0.904
+  },
+  {
+    "epoch": 5,
+    "train_total_loss": 0.5439970029724969,
+    "train_listwise_loss": 0.47486677545088307,
+    "train_pairwise_loss": 0.1382604496622527,
+    "train_candidate_top1": 0.8093841642228738,
+    "val_candidate_top1": 0.7256637168141593,
+    "val_acc@0.5": 0.686,
+    "val_mean_iou": 0.6666477550390008,
+    "val_candidate_recall@5": 0.904
+  },
+  {
+    "epoch": 6,
+    "train_total_loss": 0.5282070736090342,
+    "train_listwise_loss": 0.4620475184034418,
+    "train_pairwise_loss": 0.13231911648202827,
+    "train_candidate_top1": 0.8152492668621701,
+    "val_candidate_top1": 0.7234513274336283,
+    "val_acc@0.5": 0.688,
+    "val_mean_iou": 0.6673883632633588,
+    "val_candidate_recall@5": 0.904
+  },
+  {
+    "epoch": 7,
+    "train_total_loss": 0.5081882289162388,
+    "train_listwise_loss": 0.4435715244876014,
+    "train_pairwise_loss": 0.12923341051295953,
+    "train_candidate_top1": 0.8228739002932551,
+    "val_candidate_top1": 0.7234513274336283,
+    "val_acc@0.5": 0.688,
+    "val_mean_iou": 0.6678139409677455,
+    "val_candidate_recall@5": 0.904
+  }
+]

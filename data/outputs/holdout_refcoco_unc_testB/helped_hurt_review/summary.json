@@ -1,0 +1,19 @@
+{
+  "pred_a": "data/outputs/holdout_refcoco_unc_testB/baseline_full_expr_predictions.jsonl",
+  "pred_b": "data/outputs/holdout_refcoco_unc_testB/union_adaptive_rerank_predictions.jsonl",
+  "n_common": 500,
+  "helped_total": 126,
+  "hurt_total": 38,
+  "sampled_helped": 30,
+  "sampled_hurt": 30,
+  "tag_counts": {
+    "left/right/top/bottom": 38,
+    "subject-object confusion": 18,
+    "same-class disambiguation": 30,
+    "color/attribute": 12,
+    "long relation expression": 7,
+    "reranker misselection": 29,
+    "proposal miss": 1,
+    "size/large-object": 1
+  }
+}
