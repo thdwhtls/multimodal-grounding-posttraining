@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 from src.utils import ensure_dir, read_jsonl, set_seed
-from src.vlm_grounding import evaluate_rollout_acceptance, safe_json_dump, task_record_to_text
+from src.vlm_grounding import decode_new_tokens, evaluate_rollout_acceptance, safe_json_dump, task_record_to_text
 
 
 def load_vlm(model_name: str, adapter_path: str | None = None):
@@ -87,7 +87,7 @@ def main():
             temperature=args.temperature,
             num_return_sequences=args.num_rollouts,
         )
-        texts = processor.batch_decode(generated, skip_special_tokens=True)
+        texts = decode_new_tokens(processor, generated, inputs)
         for i, text in enumerate(texts):
             accepted = evaluate_rollout_acceptance(row, text)
             outputs.append(

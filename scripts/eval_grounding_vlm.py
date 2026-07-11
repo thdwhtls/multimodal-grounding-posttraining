@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 from src.utils import ensure_dir, read_jsonl
-from src.vlm_grounding import safe_json_dump, score_task_prediction, summarize_task_scores, task_record_to_text
+from src.vlm_grounding import decode_new_tokens, safe_json_dump, score_task_prediction, summarize_task_scores, task_record_to_text
 
 
 def maybe_load_model(model_name: str, adapter_path: str | None = None):
@@ -59,11 +59,7 @@ def generate_prediction(model, processor, row: dict, max_new_tokens: int):
     inputs = processor(text=text, images=image, return_tensors="pt")
     inputs = {k: v.to(model.device) if hasattr(v, "to") else v for k, v in inputs.items()}
     generated = model.generate(**inputs, max_new_tokens=max_new_tokens)
-    # Decode only newly generated tokens so the prompt is not mixed into the prediction.
-    input_len = inputs["input_ids"].shape[-1] if "input_ids" in inputs else 0
-    new_tokens = generated[:, input_len:] if input_len else generated
-    pred_text = processor.batch_decode(new_tokens, skip_special_tokens=True)[0]
-    return pred_text.strip()
+    return decode_new_tokens(processor, generated, inputs)[0]
 
 
 def main():

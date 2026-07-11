@@ -5,6 +5,7 @@ from src.vlm_grounding import (
     candidate_verification_tasks,
     check_no_image_leakage,
     dedupe_accepted_rollouts,
+    decode_new_tokens,
     evaluate_rollout_acceptance,
     format_box_tag,
     mix_selftrain_data,
@@ -120,3 +121,15 @@ def test_box_prediction_pixel_coordinates_are_scaled_to_1000():
     assert score["pred_box_1000"] == [680, 282, 980, 728]
     assert score["mean_iou"] > 0.9
     assert score["acc@0.5"] == 1.0
+
+
+def test_decode_new_tokens_strips_prompt_tokens():
+    class FakeProcessor:
+        def batch_decode(self, tokens, skip_special_tokens=True):
+            return [" ".join(str(x) for x in row.tolist()) for row in tokens]
+
+    import torch
+
+    generated = torch.tensor([[10, 11, 12, 3], [20, 21, 22, 1]])
+    inputs = {"input_ids": torch.tensor([[10, 11], [20, 21]])}
+    assert decode_new_tokens(FakeProcessor(), generated, inputs) == ["12 3", "22 1"]

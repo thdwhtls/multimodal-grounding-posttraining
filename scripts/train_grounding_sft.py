@@ -86,36 +86,52 @@ class GroundingCollator:
     def __init__(self, processor):
         self.processor = processor
 
+    def _format_messages(self, image, prompt: str, answer: str | None = None, add_generation_prompt: bool = False):
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image", "image": image},
+                    {"type": "text", "text": prompt},
+                ],
+            }
+        ]
+        if answer is not None:
+            messages.append({"role": "assistant", "content": [{"type": "text", "text": answer}]})
+        if hasattr(self.processor, "apply_chat_template"):
+            return self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=add_generation_prompt)
+        if answer is None:
+            return f"<image>\nUser: {prompt}\nAssistant:"
+        return f"<image>\nUser: {prompt}\nAssistant: {answer}"
+
     def __call__(self, batch: list[dict]):
         texts = []
+        prefix_texts = []
         images = []
         for row in batch:
             prompt = task_record_to_text(row)
             answer = row.get("answer", "")
             image = Image.open(row["image_path"]).convert("RGB")
-            messages = [
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "image", "image": image},
-                        {"type": "text", "text": prompt},
-                    ],
-                },
-                {"role": "assistant", "content": [{"type": "text", "text": answer}]},
-            ]
-            if hasattr(self.processor, "apply_chat_template"):
-                text = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
-            else:
-                # Fallback for older processors: ensure at least one image placeholder
-                # exists so Qwen-VL can align image tokens with pixel features.
-                text = f"<image>\nUser: {prompt}\nAssistant: {answer}"
-            texts.append(text)
+            texts.append(self._format_messages(image, prompt, answer=answer, add_generation_prompt=False))
+            prefix_texts.append(self._format_messages(image, prompt, answer=None, add_generation_prompt=True))
             images.append(image)
         enc = self.processor(text=texts, images=images, return_tensors="pt", padding=True)
         labels = enc["input_ids"].clone()
         pad_token_id = getattr(self.processor.tokenizer, "pad_token_id", None) if hasattr(self.processor, "tokenizer") else None
         if pad_token_id is not None:
             labels[labels == pad_token_id] = -100
+        prefix_lengths = []
+        for prefix_text, image in zip(prefix_texts, images):
+            prefix_enc = self.processor(text=prefix_text, images=image, return_tensors="pt", padding=False)
+            prefix_lengths.append(prefix_enc["input_ids"].shape[-1])
+        attention_mask = enc.get("attention_mask")
+        for i, prefix_len in enumerate(prefix_lengths):
+            if attention_mask is not None:
+                nonpad_positions = attention_mask[i].nonzero(as_tuple=True)[0]
+                start = int(nonpad_positions[0].item()) if len(nonpad_positions) else 0
+            else:
+                start = 0
+            labels[i, start : min(labels.shape[-1], start + prefix_len)] = -100
         enc["labels"] = labels
         return enc
 

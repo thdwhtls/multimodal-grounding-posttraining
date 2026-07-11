@@ -16,6 +16,13 @@ BOX_TAG_RE = re.compile(r"<box>\s*([0-9]+(?:\s*,\s*[0-9]+){3})\s*</box>", re.IGN
 INT_RE = re.compile(r"-?\d+")
 
 
+def decode_new_tokens(processor, generated, inputs) -> list[str]:
+    """Decode only tokens produced after the prompt tokens."""
+    input_len = inputs["input_ids"].shape[-1] if "input_ids" in inputs else 0
+    new_tokens = generated[:, input_len:] if input_len else generated
+    return [text.strip() for text in processor.batch_decode(new_tokens, skip_special_tokens=True)]
+
+
 def normalize_box_to_1000(box: Sequence[float] | None, width: float, height: float) -> list[int] | None:
     if box is None or width <= 0 or height <= 0:
         return None

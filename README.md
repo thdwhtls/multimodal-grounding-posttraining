@@ -223,7 +223,7 @@ Training uses LoRA on `Qwen/Qwen2.5-VL-3B-Instruct` with:
 - trainable ratio: `1.4423%`
 - one training epoch
 
-The final first-round SFT validation loss is `6.7254`.
+The logged validation loss from the original run is kept for reproducibility, but the main comparisons use task-specific generation metrics rather than loss values.
 
 ### Rollout Filtering and Rejection Sampling
 
@@ -262,7 +262,7 @@ The accepted pseudo-labels are mixed with the original SFT data to form a `3,471
 | Candidate verification | 496 |
 | **Total** | **3,471** |
 
-The RS-augmented model is trained from the same Qwen base checkpoint on this mixed dataset rather than by continuing from the first SFT adapter. Its final validation loss is `6.7092`.
+The RS-augmented model is trained from the same Qwen base checkpoint on this mixed dataset rather than by continuing from the first SFT adapter.
 
 ## Evaluation Protocol
 
